@@ -1,0 +1,202 @@
+Zadanie 1 - FileBasics
+1. Co dokładnie robi `new File("dane/witaj.txt")` — w którym momencie powstaje coś na dysku?
+`new File("dane/witaj.txt")` tworzy tylko obiekt w Javie, który pokazuje ścieżkę.
+Plik jest tworzony dopiero w momencie użycia pliki.createNewFile().
+
+2. Czym różni się `getPath()` od `getAbsolutePath()`?
+getPath() - pokazuje ścieżkę tak, jak została wpisana, a getAbsolutePath() pokazuje pełną ścieżkę od początku.
+
+3. Dlaczego `createNewFile()` zwraca `boolean`, a nie po prostu rzuca wyjątek, gdy plik już istnieje?
+Zwraca boolean ponieważ brak utworzenia pliku nie zawsze jest błędem.
+Jeżeli plik już istnieje, metoda zwraca false a nie rzuca wyjątek.
+
+4. W którym przypadku użyłbyś dziś `java.io.File`, a w którym `java.nio.file.Path`?
+Path używałbym częściej ze względu na to, że jest nowocześniejszy, a File tylko w starym kodzie.
+
+
+
+Zadanie 2 - FileWriterDemo
+1. Co stanie się z plikiem `lista_zakupow.txt`, jeśli istniał, a Ty stworzysz `new FileWriter(plik)` (bez `true`)?
+new FileWriter(plik) bez true nadpisuje plik od początku przez co stara wartość zostaje usunięta.
+
+2. Po co istnieje `flush()` skoro jest `close()`? Czym się różnią?
+flush() - Zapisuje dane z bufora do pliku, ale nie zamyka strumienia.
+close() - Zamyka strumień i zapisuje dane.
+
+3. Dlaczego `FileWriter` rzuca `IOException`? Czego ta klasa **nie wie z góry**?
+Rzuca Exception ponieważ nie wie z góry czy plik istnieje lub czy mamy do niego uprawnienia.
+
+4. Co stanie się, jeśli wywołasz `writer.write(...)` po `writer.close()`?
+Zostanie rzucony wyjątek IOException ponieważ metoda została wykonana po tym jak strumień został zamknięty.
+
+
+
+Zadanie 3 - BufferedDemo
+1. Co dokładnie zwraca `readLine()` po przeczytaniu wszystkich linii?
+Zwraca null tak, aby program się zatrzymał i nie czytał pustych linii.
+
+2. Dlaczego `newLine()` jest lepsze od dosłownego `"\n"`?
+Jest lepszy ponieważ dodaje znak końca linii odpowiedni dla danego systemu.
+
+3. Czemu opakowujemy `FileWriter` w `BufferedWriter` (a nie używamy `FileWriter` bezpośrednio)?
+Ponieważ BufferedReader zapisuje dane przez bufor przez co działa wydajniej.
+
+4. Co stanie się z plikiem 1 GB, jeśli zamiast `readLine()` w pętli wczytasz wszystko jednym `read()`?
+Program może działać wolniej ponieważ próbujemy obsłużyć duży plik naraz.
+
+
+
+Zadanie 4 - TryWithResourcesDemo
+1. Co dokładnie dzieje się z `writer`, gdy program wychodzi z bloku `try (...) { ... }` przez wyjątek?
+Program zamyka strumień i jeśli program zdąży to zapisuje plik.
+
+2. Jaki interfejs musi implementować klasa, żeby działała w `try-with-resources`?
+Klasa powinna implementować interfejs AutoCloseable lub Closable.
+
+3. Czy w jednym `try (...)` można otworzyć kilka zasobów? Jeśli tak — w jakiej kolejności są zamykane?
+Jeżeli w try podamy kilka zasobów są one zamykane po zakończeniu bloku try (...) w odwrotnej kolejności co do ich otwarcia.
+
+4. Po co osobne `catch` na `IOException` skoro `try-with-resources` „samo zamyka"?
+Aby dodatkowo zadeklarować wyjątek który może się pojawić. try(...) tylko zamyka zasoby, a catch dodatkowo obsługuje wyjątek.
+
+
+
+Zadanie 5 - PathDemo
+1. Co dokładnie robi `Path.of("a", "b")` — i czy wynik różni się od `Path.of("a/b")`?
+Path.of("a", "b") konwertuje i zwraca ścieżkę w formacie odpowiednim dla danego systemu,
+a Path.of("a/b") ma wpisany znak ręcznie przez użytkownika.
+
+2. Czym `resolve()` różni się od `Path.of(...)` z dwoma argumentami?
+Path.of(...) zwraca ścieżkę przez skonwertowanie do String lub kilku String.
+resolve() dokleja jedną ścieżkę do drugiej.
+
+3. Kiedy `getRoot()` zwraca `null`?
+getRoot() zwraca null kiedy ścieżka jest względna i nie zaczyna się od katalogu głównego.
+
+4. Po co w ogóle wprowadzono `Path` skoro był już `File`?
+Path jest wprowadzony jako ulepszony File. Robią to samo ale Path ma więcej nowych metod.
+
+
+
+Zadanie 6 - FilesBasics
+1. Czym `Files.createFile` różni się od `File#createNewFile`?
+Działają podobnie, ale Files.createFile jest bardziej nowoczesne.
+
+2. Dlaczego `Files.createDirectories` (liczba mnoga) jest bezpieczniejsze niż `Files.createDirectory`?
+W liczbie mnogiej tworzy brakujące katalogi, a bez mnogiej wymaga, aby te katalogi były stworzone.
+
+3. Czemu lepiej `Files.deleteIfExists` niż sprawdzenie `Files.exists` + `Files.delete` osobno (z punktu widzenia wielu wątków)?
+Metoda Files.deleteIfExists sprawdza czy plik istnieje w jednej metodzie.
+
+4. Czym `Files.exists` różni się od `Files.notExists`?
+Files.exists sprawdza czy plik istnieje, a Files.notExists sprawdza czy na pewno plik nie istnieje.
+
+
+
+Zadanie 7 - WriteReadStringDemo
+1. Po co istnieje `Files.writeString`, skoro Java 1.1 miała już `FileWriter`?
+Istnieje jako usprawnienie ponieważ pozwala łatwiej zapisać plik niż FileWriter.
+
+2. Co domyślnie robi `Files.writeString` z istniejącym plikiem — nadpisuje czy dopisuje?
+Nadpisuje istniejący plik. Aby dopisac na końcu trzeba użyć operacji StandardOpenOption.APPEND.
+
+3. Jaki konkretny wyjątek dostajesz przy `readString` na nieistniejącym pliku?
+NoSuchFileException
+
+4. W jakim **kodowaniu** Java zapisuje tekst, jeśli nie wskażesz inaczej?
+Jeżeli nie wskażemy to plik zostanie zapisany w kodowaniu UTF-8.
+
+
+
+Zadanie 8 - ReadAllLinesDemo
+1. Czym `Files.readAllLines` różni się od `Files.readString`?
+Files.readAllLines wczytuje plik jako List<String>, więc każda linia jest osobnym elementem listy.
+
+2. Co stanie się, jeśli plik ma 5 GB, a Ty wywołasz `Files.readAllLines`?
+Program może wyrzucić OutOfMemory ze względu na użycie zbyt dużej ilości pamięci.
+
+3. Dlaczego trzeba przepisać `List.of(...)` do `new ArrayList<>(...)` przed dodaniem elementu?
+List.of(...) tworzy listę niemodyfikowalną dlatego przypisujemy ją do ArrayList<>(...), bo ArrayList jest modyfikowalna.
+
+4. Czy `Files.write(path, list)` dodaje znak końca linii po każdym elemencie listy?
+Tak Files.write(path, list) zapisuje każdy element listy jako osobną linię.
+
+
+
+Zadanie 9 - FilesLinesDemo
+1. Dlaczego `Files.lines(...)` **musi** być w `try-with-resources`, a `Files.readAllLines(...)` nie?
+Files.lines(...) zwraca stream który musi zostać zamknięty.
+
+2. Co znaczy „leniwe" czytanie?
+Leniwe czytanie polega na tym że, linie są czytane tylko wtedy kiedy strumień ich potrzebuje.
+
+3. Czemu strumień można przejść tylko **raz**?
+Ponieważ po operacji kończącej zostaje zużyty i trzeba utworzyć nowy.
+
+4. Czy `Files.lines(plik).filter(...).count()` wczytuje plik raz, czy dwa razy?
+Wczytuje tylko raz. filter(...) jest operacją pośrednią, a count() operacją kończącą, która uruchamia strumień.
+
+
+
+Zadanie 10 - ListWalkDemo
+1. Czym `Files.list` różni się od `Files.walk` przy katalogu z 1 plikiem i 0 podkatalogami?
+Files.walk dodatkowo wypisze katalog startowy.
+
+2. Czemu `Files.walk` **wlicza sam katalog startowy** w wynikach?
+Files.walk przechodzi przez całe drzewa i katalog startowy traktuje jako pierwszy element.
+
+3. Jaki typ ma element strumienia z `Files.list` / `Files.walk`?
+Elementem strumienia jest Path.
+
+4. Jak ograniczyć głębokość rekurencji w `Files.walk`?
+Można ją ograniczyć poprzez podanie drugiego argumentu, np. Files.walk(path, 1).
+
+
+Zadanie 11 - CopyMoveDemo
+1. Co domyślnie robi `Files.copy`, jeśli cel istnieje?
+Domyślnie Files.copy nie nadpisuje istniejącego pliku i rzuca FileAlreadyExistsException.
+
+2. Czemu `Files.move` w obrębie jednego dysku jest niemal natychmiastowe, a kopiowanie wolne?
+Files.move na tym samym dysku często tylko zmienia nazwę lub lokalizację pliku, dlatego jest bardzo szybkie.
+Files.copy musi skopiować całą zawartość pliku.
+
+3. Czym różni się `StandardCopyOption.REPLACE_EXISTING` od `StandardCopyOption.COPY_ATTRIBUTES`?
+REPLACE_EXISTING nadpisuje plik, a COPY_ATTRIBUTES kopiuje jego atrybuty.
+
+4. Czy `Files.copy` na katalogu kopiuje też jego zawartość?
+Files.copy nie kopiuje zawartości katalogu może to zrobić Files.walk().
+
+
+
+Zadanie 12 - BinaryStreamsDemo
+1. Czemu do obrazów / PDF-ów używamy `InputStream`/`OutputStream`, a nie `Reader`/`Writer`?
+Do obrazów, PDF-ów i ZIP-ów używamy InputStream i OutputStream, ponieważ pracują na bajtach.
+
+2. Co oznacza `-1` zwrócone przez `read(bufor)`?
+-1 oznacza koniec pliku i brak kolejnych danych do odczytu.
+
+3. Po co opakowywać `Files.newInputStream(...)` w `BufferedInputStream`?
+BufferedInputStream używa bufora w pamięci, dzięki czemu odczyt danych jest szybszy i wymaga mniej operacji na dysku.
+
+4. Dla bardzo dużego pliku (10 GB) — `Files.readAllBytes` czy strumieniowe kopiowanie? Dlaczego?
+Dla pliku 10 GB lepsze jest strumieniowe kopiowanie, ponieważ czyta dane partiami.
+
+
+
+Zadanie 13 - Notatnik
+1. Czemu na początku `main` jest `Files.createDirectories(PLIK.getParent())`?
+Jest to po to, aby stworzyć katalog nadrzędny dla pliku.
+
+2. Co się stanie, jeśli plik `dane/notatki.txt` jest otwarty w innym programie (np. w Wordzie) i spróbujesz `Files.write`?
+Jeśli plik zostanie otwarty w innym programie, zapis może się udać lub wyrzucić IOException.
+
+3. Wskaż dokładnie te miejsca w kodzie, gdzie używasz API z **Javy 7** (NIO.2) i gdzie używasz API z **Javy 11** (`writeString`/`readString`). Czy program działa też na Javie 8?
+API z Javy 7/NIO.2: Path.of, Files.createDirectories, Files.exists, Files.createFile, Files.readAllLines, Files.write.
+Program nie używa readString/writeString, więc powinien działać na Javie 8, poza składnią switch z ->,
+która wymaga nowszej Javy.
+
+4. Co się stanie, jeśli wpiszesz `del abc` (zamiast liczby)? Jak by to ładnie obsłużyć?
+Po wpisaniu "del abc" program wyrzuci NumberFormatException, bo próbuje zamienić tekst na liczbę.
+
+5. Jak zmieniłbyś program, żeby zapisywał notatki w formacie JSON zamiast „linia = jedna notatka"?
+Zamiast jednej notatki w jednej linii zapisywałbym obiekty JSON z polami, np. data i treść.
